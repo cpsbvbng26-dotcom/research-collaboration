@@ -1,6 +1,6 @@
 # Personal data
 
-Last updated: 2026-11-19.
+Last updated: 2026-11-30.
 
 ## Who handles it
 
@@ -45,23 +45,23 @@ The operator does not treat GitHub as a contractor handling personal data on the
 
 ## Giving issues to a language model
 
-The operator works on this repository with Claude Code.
-Only for an issue whose consent box is ticked, the operator may give its title and text to Claude (Anthropic, United States).
-The operator treats this as a provision to a third party in a foreign country under Article 28 of the Act on the Protection of Personal Information.
-The English sentence of the consent box is "I consent to the operator giving the title and text of this issue to Claude (Anthropic, United States)."
-The system of the United States and Anthropic's measures are in the section "Issues and the language model" of the operator's [disclaimer](https://github.com/cpsbvbng26-dotcom/cpsbvbng26-dotcom/blob/main/DISCLAIMER.en.md).
-That section quotes the page of the Personal Information Protection Commission and Anthropic's privacy policy.
-The proposal, request and rights-holder forms were made for this repository.
-In these forms, the box is optional.
-An issue without the tick is handled by the operator without giving it to Claude or any other language model.
-The error report form is a word-for-word copy of the form in the operator's other repositories.
-In that form, the consent box is required.
-That form says that, without consent, the error can be reported by email instead, to the address the Disclaimer gives.
-Comments on issues are not given to a language model.
-The content of an email is not given to a language model either.
-The consent can be withdrawn at any time, in an issue or by email.
-After a withdrawal, the issue is not given to a language model.
+From 2026-11-30, nothing written by anyone other than the operator is given to any language model.
+Neither the title, text and comments of an issue nor the content of an email is given.
+Nothing is given even with consent.
+The operator reads them in person and handles them only with scripts that follow fixed rules.
+The box of consent to giving an issue to a language model was removed from every form.
+The change narrows the handling, so it took effect that day without notice.
+Under this handling, no provision to a third party in a foreign country under Article 28 of the Act on the Protection of Personal Information arises from giving anything to a language model.
+From 2026-11-13 to 2026-11-29, only for an issue whose consent box was ticked, the operator could give its title and text to Claude (Anthropic, United States).
+The operator treated this as a provision under that article.
+The English sentence of the consent box was "I consent to the operator giving the title and text of this issue to Claude (Anthropic, United States)."
+The facts of that period stay in the record.
+What was given then is not used from now on.
+The operator maintains the repositories with Claude Code.
+It is a tool of the operator's own work.
+Nothing written by anyone other than the operator is given to it in that work either.
 Issues opened by the operator are outside this rule.
+The operator asked for this on 2026-11-30, and Claude decided it.
 
 ## Other third parties
 

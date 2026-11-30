@@ -121,6 +121,8 @@ const TITLES = ['独立研究者', 'Independent Researcher'];
 const CONSENT_JA = 'この issue の題と本文を、運営者が Claude（Anthropic、米国）に渡すことに同意します。';
 const CONSENT_EN = 'I consent to the operator giving the title and text of this issue to Claude (Anthropic, United States).';
 const RULE17 = 'I consent to the operator giving the title and text of this issue to Claude';
+const NOGIVE_JA = 'この issue の題・本文・コメントは、どの言語モデルにも渡しません。';
+const NOGIVE_EN = 'The title, text and comments of this issue are given to no language model';
 
 const CHECKS = [];
 const check = (name, fn) => CHECKS.push({ name, fn });
@@ -134,24 +136,18 @@ check('正本の写しが、記した sha256 と同じ', (F) => {
   return bad;
 });
 
-check('どの様式も、決まりの文の同意の欄を持つ（このリポジトリの様式は任意、誤りの知らせは正本のとおり必須）', (F) => {
+check('どの様式も、言語モデルに渡すことへの同意の欄を持たず、渡さないと書く。個人情報の取り扱いが、渡さないことと前の期間を書く（2026-11-30 から）', (F) => {
   const bad = [];
   for (const f of ALL_FORMS) {
     const t = F.get(f) || '';
-    const want = (f.endsWith('error-report.yml') ? 'true' : 'false');
-    const i = t.indexOf('- label: ' + CONSENT_JA + ' / ' + CONSENT_EN);
-    if (i < 0) { bad.push(f + '：同意の欄の文'); continue; }
-    if (!/^\s*required: (true|false)/.test(t.slice(t.indexOf('\n', i) + 1)) || RegExp.$1 !== want) bad.push(f + '：required');
-    if (!t.includes('個人情報保護法第') || !/第 ?28 ?条/.test(t) || !t.includes('Article 28')) bad.push(f + '：第28条');
-    if (!t.includes('cpsbvbng26-dotcom/blob/main/DISCLAIMER.md') || !t.includes('cpsbvbng26-dotcom/blob/main/DISCLAIMER.en.md')) bad.push(f + '：免責事項へのリンク');
-    if (!t.includes('「issue の中身と言語モデル」') || !t.includes('"Issues and the language model"')) bad.push(f + '：節の名');
-    if (!CONSENT_EN.startsWith(RULE17)) bad.push('決めごとの文');
-    if (!f.endsWith('error-report.yml') && (!t.includes('印は任意です。') || !t.includes('The box is optional.'))) bad.push(f + '：任意であること');
+    if (/\n    id: consent\n/.test(t) || t.includes(CONSENT_JA) || t.includes(RULE17)) bad.push(f + '：同意の欄が残っている');
+    if (!t.includes(NOGIVE_JA) || !t.includes(NOGIVE_EN)) bad.push(f + '：渡さない文');
   }
   const P = F.get('policies/privacy.md') || '', E = F.get('policies/privacy.en.md') || '';
-  if (!P.includes('「' + CONSENT_EN + '」')) bad.push('privacy.md が同意の文を引いていない');
-  if (!E.includes('"' + CONSENT_EN + '"')) bad.push('privacy.en.md が同意の文を引いていない');
-  if (!(F.get('CLAUDE.md') || '').includes('（"' + RULE17 + '"）')) bad.push('CLAUDE.md が決めごと 17 の文を持たない');
+  for (const s of ['2026-11-30 から、運営者のほかの人が書いたものは、どの言語モデルにも渡しません。', '同意があっても渡しません。', 'どの様式からも、言語モデルに渡すことへの同意の欄を外しました。', '同意の欄の英語の文は「' + CONSENT_EN + '」でした。', 'この期間の事実は、記録から消しません。']) if (!P.includes(s)) bad.push('privacy.md：' + s.slice(0, 20));
+  for (const s of ['From 2026-11-30, nothing written by anyone other than the operator is given to any language model.', 'Nothing is given even with consent.', 'The box of consent to giving an issue to a language model was removed from every form.', 'The English sentence of the consent box was "' + CONSENT_EN + '"', 'The facts of that period stay in the record.']) if (!E.includes(s)) bad.push('privacy.en.md：' + s.slice(0, 24));
+  const c = F.get('CLAUDE.md') || '';
+  if (!c.includes('Claude にもほかの言語モデルにも渡さない。同意があっても渡さない。') || c.includes('（"' + RULE17 + '"）')) bad.push('CLAUDE.md の決めごと 17');
   return bad;
 });
 
@@ -475,8 +471,10 @@ check('ワークフローの外のアクションはコミットの値で固め�
 check('CLAUDE.md が、決めごと 16・17・18 に当たる文を持つ', (F) => {
   const t = F.get('CLAUDE.md') || '';
   const want = ['**Claude は利用者に命令しない。** Claude には、利用者に作業を割り当てる権限が無い。',
-    '**issue の中身を言語モデルに渡すのは、本人の同意がある題と本文だけにする。**',
-    '`list_issues` で一覧を取らない（本文も返る）。コメントは読まない。メールの中身は扱わない。',
+    '**他人の書いたものを言語モデルに渡さない。**',
+    'Claude にもほかの言語モデルにも渡さない。同意があっても渡さない。',
+    'Claude は、運営者のほかの人が開いた issue・コメント・投稿・メールを読まない。',
+    '利用者（運営者）が開いた issue だけを読む。',
     '**合っているかを、最低 10 回確かめる。** 報告・返答・コミット・PR・マージの前に、',
     '確かめた回数とやり方は、報告に一行で書く。2026-11-18 に利用者が 3 回と決め、2026-11-19 に 10 回へ引き上げた。'];
   return want.filter((s) => !t.includes(s)).map((s) => s.slice(0, 24));
@@ -492,10 +490,12 @@ const add = (f, s) => (F) => F.set(f, (F.get(f) || '') + s);
 const C = (i) => CHECKS[i].name;
 brk(C(0), '写しの正本の文を一字変える', sub('SECURITY.md', '7 日以内', '8 日以内'));
 brk(C(0), 'verify.js を一字変える', sub('.github/checked-intake/verify.js', "'use strict';", "'use strict'; "));
-brk(C(1), '同意の欄の英語の文を一語変える', sub(FORMS[0], 'I consent to the operator giving the title', 'I agree to the operator giving the title'));
-brk(C(1), '申し出の同意の欄を必須にする', sub(FORMS[1], 'United States).\n          required: false', 'United States).\n          required: true'));
-brk(C(1), '権利者の知らせから第28条を外す', (F) => F.set(FORMS[2], F.get(FORMS[2]).split('個人情報保護法第28条').join('個人情報保護法')));
-brk(C(1), 'privacy.md から同意の文の引用を外す', sub('policies/privacy.md', '「I consent', '「We consent'));
+brk(C(1), '申し出の様式に同意の欄を戻す', add(FORMS[0], '  - type: checkboxes\n    id: consent\n    attributes:\n      label: x\n      options:\n        - label: ' + CONSENT_JA + ' / ' + CONSENT_EN + '\n'));
+brk(C(1), '求めの様式から渡さない文を外す', sub(FORMS[1], NOGIVE_JA, ''));
+brk(C(1), '誤りの知らせの様式から英語の渡さない文を外す', sub('.github/ISSUE_TEMPLATE/error-report.yml', 'The title, text and comments of this issue are given to no language model', 'The title and text of this issue are given to Claude'));
+brk(C(1), 'privacy.md から「同意があっても渡しません」を外す', sub('policies/privacy.md', '同意があっても渡しません。', ''));
+brk(C(1), 'privacy.en.md から前の期間の同意の文を外す', sub('policies/privacy.en.md', 'The English sentence of the consent box was', 'The consent box said'));
+brk(C(1), 'CLAUDE.md の決めごと 17 を前の文に戻す', sub('CLAUDE.md', '同意があっても渡さない。', '同意があれば渡す。'));
 brk(C(2), '申し出の様式から利用目的を外す', sub(FORMS[0], 'にだけ使います。', 'に使います。'));
 brk(C(2), '白紙の issue を開けるようにする', sub('.github/ISSUE_TEMPLATE/config.yml', 'blank_issues_enabled: false', 'blank_issues_enabled: true'));
 brk(C(3), 'labels.yml から「権利」を外す', sub('.github/workflows/labels.yml', 'gh label create "権利"', 'gh label create "権利の知らせ"'));

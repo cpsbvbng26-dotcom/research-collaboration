@@ -49,15 +49,17 @@
     ],
     "policies/privacy.md": [
       "本名・住所・所属・連絡先は求めません。",
-      "印は任意です。",
-      "issue のコメントは、言語モデルに渡しません。",
+      "2026-11-30 から、運営者のほかの人が書いたものは、どの言語モデルにも渡しません。",
+      "issue の題・本文・コメントも、メールの中身も渡しません。",
+      "同意があっても渡しません。",
       "16 歳未満の人からの申し出は受けません。",
       "運営者は、上のほかに、個人データを第三者に渡しません。"
     ],
     "policies/privacy.en.md": [
       "It does not ask for a real name, an address, an affiliation or contact details.",
-      "In these forms, the box is optional.",
-      "Comments on issues are not given to a language model.",
+      "From 2026-11-30, nothing written by anyone other than the operator is given to any language model.",
+      "Neither the title, text and comments of an issue nor the content of an email is given.",
+      "Nothing is given even with consent.",
       "No proposal is accepted from a person under 16 years of age.",
       "The operator gives personal data to no other third party."
     ],
